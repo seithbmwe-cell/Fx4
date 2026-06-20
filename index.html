@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>EA Trading Dojo</title>
+<meta name="theme-color" content="#07070f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="EA Dojo"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="root">
+  <div style="
+    position:fixed;inset:0;
+    background: radial-gradient(circle at 20% 20%, rgba(0,180,255,.15), transparent 40%),
+                radial-gradient(circle at 80% 10%, rgba(140,0,255,.18), transparent 40%),
+                linear-gradient(180deg,#07070f,#0d0d1a);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;">
+    <div style="font-size:40px;margin-bottom:20px;animation:spin 2s linear infinite">🤖</div>
+    <div style="color:rgba(255,255,255,0.5);font-size:13px;letter-spacing:2px">EA TRADING DOJO</div>
+    <div style="color:rgba(255,255,255,0.25);font-size:11px;margin-top:8px">Loading...</div>
+  </div>
+</div>
+<style>@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.0/babel.min.js"></script>
+<script type="text/babel" data-presets="react" src="data.js"></script>
+<script type="text/babel" data-presets="react" src="app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  const SW = `
+const CACHE = 'ea-dojo-v2';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './style.css', './app.js'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  if (e.request.url.includes('anthropic.com') || e.request.url.includes('fonts.google') || e.request.url.includes('cdnjs')) return;
+  e.respondWith(
+    caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const cl = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, cl));
+      return res;
+    }).catch(() => caches.match('./index.html')))
+  );
+});`;
+  const blob = new Blob([SW], {type: 'text/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+const manifest = {
+  name:"EA Trading Dojo",short_name:"EA Dojo",
+  start_url:"./",display:"standalone",
+  background_color:"#07070f",theme_color:"#07070f",
+  icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%2307070f'/%3E%3Ctext y='148' x='24' font-size='140'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"}]
+};
+const mb=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(mb);
+document.head.appendChild(ml);
+</script>
+</body>
+</html>
